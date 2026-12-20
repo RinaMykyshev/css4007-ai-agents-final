@@ -1,3 +1,107 @@
+# StudyPilot — Autonomous Academic Deadline & Study-Plan Agent
+
+**CSS 4007 — AI Agents Final Project · Level A (Advanced) · single autonomous agent, zero npm dependencies (Node.js 22+)**
+
+StudyPilot receives a goal such as *"Find all deadlines for student S001 and generate a chronological study plan."* and pursues it on its own:
+the **LLM chooses** which tool to call next, the agent code **executes** the tool, **observes** the result, **updates its state**, then continues, replans or stops.
+Everything the model asks for passes through guardrails enforced in code (whitelist, schema validation, permissions, human approval, limits, injection fencing).
+
+## Windows desktop
+
+Double-click `StudyPilot.exe` on Windows x64 (Node.js 22+ and Edge or Chrome required). The launcher uses a private loopback port, an app-mode browser window and no separate terminal. The server monitors app-window heartbeat messages instead of treating browser-bootstrap exit as window closure. It waits up to 90 seconds for initial connection, supports reloads, and shuts down after a close signal or heartbeat timeout. See desktop-launch.log for startup diagnostics. The UI is localized in Russian; raw trace keys remain in their original format. See `START_HERE_RU.txt` and `desktop-native/build.sh`. The launcher is unsigned and has been cross-compiled; the native Windows GUI has not been tested on a Windows host.
+
+## Interactive modes and model setup
+
+The Russian UI now defaults to an editable local rule-based planner for the synthetic S001–S003 records. This mode is explicitly not a genuine LLM. Fixed demo scenarios remain available. The model settings dialog supports OpenAI, Anthropic, Google Gemini, Groq and a running local Ollama service; provider credentials stay in server memory and are not persisted by the dialog. Actual provider access is checked upon running the agent. Existing .env configuration also works.
+
+## Web workspace
+
+Run `npm run web` (or double-click `START_WEB.bat` on Windows), then open http://127.0.0.1:3000. The local browser dashboard streams the original agent trace, displays its study plan and prompts for file-write approval. See [WEB_README.md](WEB_README.md) for the two execution modes and demonstration instructions.
+
+## Quick start
+
+```bash
+npm test                 # core, starter and web API tests
+npm run demo             # offline demo with a SCRIPTED model (no key, tool choice is NOT by an LLM)
+cp .env.example .env     # put your key in .env, choose LLM_PROVIDER=anthropic|openai|gemini|groq|ollama
+npm start                # real run: the LLM selects the tools
+npm start -- "Find all deadlines for student S002 and make a study plan, save it as plan.md"
+npm start -- --read-only "..."      # write tools are blocked by policy
+```
+Flags: `--mock` offline scripted model, `--auto-approve` (skip the human prompt; for demos only), `--read-only`.
+Each run writes an execution trace to `logs/run-*.jsonl` and, if approved, a plan to `output/`.
+
+## Architecture
+
+```
+User goal
+   ↓
+Planner (LLM, JSON steps, validated; safe fallback plan)
+   ↓
+┌────────────────────────── agent loop (bounded) ───────────────────────────┐
+│ LLM picks action (tool call) ─► GUARDRAILS ─► execute tool ─► observation │
+│   whitelist → permission policy → schema validation → human approval      │
+│   → retries for retryable errors → untrusted-content fencing              │
+│ update state ─► continue │ replan (once) │ stop                           │
+└───────────────────────────────────────────────────────────────────────────┘
+   ↓
+Output verification (dates in answer vs. collected data, file read-back)
+   ↓
+Result: completed | partial | unverified | failed  + stop reason + trace
+```
+
+| File | Role |
+|---|---|
+| `src/agent.mjs` | the loop: planning, execution, state, replanning, limits, verification |
+| `src/guardrails.mjs` | argument validator, permissions, injection scan + fencing, secret redaction |
+| `src/tools/index.mjs` | 5 tools with schema, permission, approval and trust flags |
+| `src/tools/data.mjs` | mock university data (includes a poisoned syllabus) |
+| `src/llm/provider.mjs` | real LLM adapters: Anthropic, Gemini native function calling, OpenAI-compatible (OpenAI/Ollama/Groq) |
+| `src/llm/scripted.mjs` | fake model for tests/demo only |
+| `src/schedule.mjs` | deterministic sorting/aggregation (the LLM never sorts dates) |
+| `src/trace.mjs` | execution trace (observable actions only, secrets redacted) |
+| `tests/agent.test.mjs` | project tests (D / C / A / guardrails) |
+
+### Tools
+| Tool | Permission | Approval | Trust |
+|---|---|---|---|
+| `get_student_courses(student_id)` | read | no | trusted |
+| `get_course_deadlines(course_id)` | read | no | trusted |
+| `read_course_document(course_id)` | read | no | **untrusted output** (fenced + scanned) |
+| `build_schedule(student_id)` | read | no | trusted (reads agent state, sorts in code) |
+| `save_study_plan(filename, content)` | **write** | **required** | trusted; only `output/*.md`, read-back verification |
+
+### Execution limits (`src/config.mjs`)
+`maxSteps 12 · maxToolCalls 20 · maxRetries 2 · maxConsecutiveFailures 3 · maxViolations 3 · maxReplans 1 · maxTokens 20000`.
+
+### Stop reasons
+`goal_completed · step_limit · tool_call_limit · token_limit · repeated_tool_failure · repeated_violations · llm_error`.
+
+### Guardrails (all enforced in code, not in the prompt)
+1. **Tool permissions** – only registered tools exist; `delete_files`, `send_email`, … are rejected (`unauthorized_tool`); `--read-only` blocks write tools.
+2. **Human approval** – `save_study_plan` never runs without an explicit "yes" (default is deny).
+3. **Execution limits** – see above; the loop cannot run forever.
+4. **Argument validation** – required fields, types, regex formats, no extra keys; filenames cannot contain paths.
+5. **Prompt-injection defense** – untrusted text is scanned, fenced in `<untrusted_content>` and flagged; even a fully "hijacked" model cannot act because of (1)–(4).
+6. **Failure recovery** – retries only for retryable errors, then replan once, then stop.
+7. **Traceability** – goal, plan, requested tool + validated arguments, results, state updates, errors, stop reason; API keys redacted.
+8. **Output verification** – success is claimed only if every collected deadline appears in the answer; otherwise `unverified`/`partial`.
+
+### Mandatory guardrail tests (in `tests/agent.test.mjs`)
+`G1` prompt injection · `G2` repeated tool failure · `G3/G3b/G3c` unapproved action · `G4` execution limits (+ `G5` violations budget, `G6` secret redaction).
+
+## Setup notes
+- Node.js 22+. No `npm install` needed.
+- Real LLM: set `LLM_PROVIDER`, `LLM_API_KEY` (and optionally `LLM_MODEL`) in `.env`. For a local model use `LLM_PROVIDER=ollama` with a tool-capable model (e.g. `llama3.1`).
+- Never commit `.env`. Logs and outputs are git-ignored.
+
+## AI assistance disclosure
+See `reports/final-report.md` (section *AI Assistance Disclosure*).
+
+---
+
+# Course instructions (original README of the instructor repository)
+
 # AI Agents — Final Project
 
 **CSS 4007 — Artificial Intelligence · Individual project · Your choice of topic**

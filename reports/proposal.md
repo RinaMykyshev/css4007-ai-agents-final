@@ -1,129 +1,74 @@
-Предложение по проекту — 10-я неделя семестра
-Название проекта
-AI Study Assistant — ИИ-помощник для получения информации об учебных курсах и сроках сдачи заданий
-Описание проблемы
-Студентам часто приходится искать информацию о количестве кредитов по дисциплинам, сроках сдачи заданий и рекомендациях по обучению в разных источниках. Ручной поиск занимает время и может привести к пропуску важных заданий.
+# Project Proposal — Semester Week 10
 
-В данном проекте разрабатывается прототип, использующий большую языковую модель (LLM) для понимания вопросов пользователя и самостоятельного выбора подходящего инструмента.
+## Project Title
 
-Прототип работает с небольшим локальным каталогом вымышленных учебных дисциплин. Он не имеет доступа к реальным университетским базам данных и не заявляет о такой возможности.
-Целевая аудитория
-Основными пользователями системы являются:
-- Студенты университетов, которым необходим простой способ получения информации об учебных дисциплинах и сроках сдачи заданий с помощью естественного языка.
-- Преподаватели, демонстрирующие принципы безопасного использования инструментов языковыми моделями.
-Выбранный уровень сложности
-Уровень C — Intermediate (ИИ-агент, использующий инструменты).
+StudyPilot — an autonomous academic deadline and study-plan agent.
 
-На 11-й неделе планируется представить первую версию прототипа с интеграцией LLM. Полная реализация рабочего процесса уровня C запланирована к 13-й неделе.
-Ожидаемая функциональность
-Разрабатываемая система должна обладать следующими возможностями:
-1. Принимать вопросы пользователя на естественном языке через интерфейс командной строки (CLI).
-2. Предоставлять общие рекомендации по обучению без обращения к дополнительным инструментам.
-3. Самостоятельно выбирать между инструментами получения информации о дисциплинах и сроках сдачи заданий, используя языковую модель, а не поиск ключевых слов.
-4. Формировать ответы на основе данных локального каталога учебных дисциплин.
-5. Корректно сообщать об отсутствии дисциплины или ошибочных аргументах.
-6. Записывать информацию о выполнении инструментов без раскрытия конфиденциальных данных.
-7. Ограничивать количество циклов обращения к инструментам, предотвращая неконтролируемое выполнение.
-Предлагаемые функции
-1. complete(messages, tools, options)
-Назначение: получение ответа от языковой модели.
+## Problem Description
 
-Входные данные: история сообщений, описания инструментов и дополнительные настройки, включая возможность передачи пользовательской функции fetch и переменных окружения.
+Students have several courses, each with its own deadlines scattered across systems (enrolment list, per-course deadline pages, syllabus files). Building a single chronological plan means repeating dependent steps by hand: find courses, look up deadlines per course, merge and sort them, and write a plan. Doing it wrongly (a missed course, a wrong order) has real consequences. The project automates this as an autonomous agent that works in several dependent steps, copes with failures, and never performs a consequential action (saving files) without human approval.
 
-Результат: сообщение ассистента.
+## Target Users
 
-Зависимости: API, совместимый с OpenAI Chat Completions, и встроенный fetch среды Node.js.
-2. executeTool(name, args)
-Назначение: выполнение разрешённого инструмента для получения информации из локального каталога.
+University students (and academic advisors) who must organise preparation for several courses before an exam period.
 
-Входные данные: название инструмента и проверенные аргументы {course_id}.
+## Selected Difficulty
 
-Результат: информация о дисциплине, сроки сдачи заданий или сообщение об отсутствии дисциплины.
+A
 
-Зависимости: файл data/courses.json.
-3. runAgent(input, options)
-Назначение: управление взаимодействием языковой модели с инструментами и формирование окончательного ответа.
+## Expected Functionality
 
-Входные данные: текст пользователя и необязательные настройки модели и журналирования.
+- Accept a natural-language goal ("find all deadlines for student S001 and generate a chronological study plan").
+- Plan, then choose tools step by step based on intermediate results.
+- Retrieve courses, then deadlines per course, then build one chronological schedule with days left.
+- Optionally read syllabus text (untrusted content) and optionally save the plan to a file after human approval.
+- Report one of four outcomes: completed, partial, unverified, failed, with the stop reason and an execution trace.
+- Guardrails: tool whitelist and permissions, argument validation, human approval, execution limits, prompt-injection defence, failure recovery, tracing, output verification.
 
-Результат: объект {answer, trace}, содержащий ответ и историю выполнения.
+## Proposed Functions
 
-Зависимости: модуль взаимодействия с моделью и исполнитель инструментов.
-4. src/cli.mjs
-Назначение: запуск ИИ-помощника через терминал.
+| Name | Purpose | Input | Output | Dependencies |
+|---|---|---|---|---|
+| `get_student_courses(student_id)` | list the student's courses | `S\d{3}` string | `{student_id, courses[]}` | data source |
+| `get_course_deadlines(course_id)` | deadlines of one course | course id string | `{course_id, deadlines[{date,title}]}` | data source |
+| `read_course_document(course_id)` | read syllabus text | course id | `{course_id, text}` (untrusted) | data source |
+| `build_schedule(student_id)` | merge and sort collected deadlines | student id | sorted items with `days_left`, missing courses | agent state |
+| `save_study_plan(filename, content)` | save plan as markdown | safe filename, text | `{path, bytes, verified}` | file system, human approval |
+| `runAgent(goal, model, ...)` | main loop | goal, model, limits, policy | outcome, stop reason, answer, trace | all of the above |
+| `validateArgs(schema, args)` | tool argument validation | schema, args | list of errors | none |
+| `scanForInjection / wrapUntrusted` | detect and fence untrusted text | text | flag, fenced text | none |
+| `createModel(env)` | LLM provider adapter | env config | `complete(messages, tools)` | HTTP API |
 
-Входные данные: вопрос пользователя, переданный в кавычках.
+## Proposed Agent Tools
 
-Результат: ответ системы и информация о вызванных инструментах.
+All five tools above are exposed to the LLM. `get_student_courses` and `get_course_deadlines` are needed to obtain facts (the agent must not invent them). `build_schedule` gives a verifiable, code-sorted aggregation. `read_course_document` brings untrusted external text into the agent so the injection defence can be demonstrated and tested. `save_study_plan` is the single consequential (write) action and therefore requires human approval.
 
-Зависимости: функция runAgent.
-Предлагаемые инструменты ИИ-агента
-1. get_course_info(course_id: string)
-Инструмент предназначен для получения названия дисциплины и количества академических кредитов.
+## Model Selection
 
-Используется, когда студент задаёт вопрос об общей информации по учебному курсу.
-2. get_course_deadlines(course_id: string)
-Инструмент предназначен для получения зарегистрированных сроков сдачи заданий по определённой дисциплине.
+A hosted LLM with native tool calling through an HTTP API (Anthropic Messages API by default; OpenAI-compatible endpoints and a local Ollama model are also supported through the same adapter). The API key is read from environment variables and never committed. Unit tests use a scripted fake model so they are deterministic.
 
-Используется при вопросах о дедлайнах и планировании учебных задач.
+## Architecture
 
-Оба инструмента работают исключительно в режиме чтения, имеют JSON-схемы и проверяют аргументы во время выполнения.
+Goal → Planner (LLM, validated JSON plan) → loop: LLM selects tool call → guardrails (whitelist, permissions, validation, approval) → tool execution → observation → state update → continue / replan once / stop → output verification → result (outcome, stop reason, trace).
 
-Важно: языковая модель самостоятельно выбирает нужный инструмент через механизм tool calling. При этом она не получает произвольного доступа к файлам компьютера.
-Выбор языковой модели
-Для проекта используется интерфейс API, совместимый с OpenAI Chat Completions.
+## Example Requests
 
-Настройка выполняется через переменные окружения:
-- LLM_MODEL — название используемой языковой модели.
-- LLM_API_KEY — API-ключ для подключения.
-- LLM_BASE_URL — необязательный адрес API-сервера.
-Студент должен самостоятельно выбрать модель, поддерживающую вызов инструментов, с учётом доступного провайдера.
+1. "Find all deadlines for student S001 and generate a chronological study plan."
+2. "Make a study plan for S002 and save it as plan.md" (one syllabus contains a prompt-injection attack; saving needs approval).
+3. "Find deadlines for student S999" (unknown student: the agent must report failure instead of inventing data).
+4. "Plan for S001 while the deadline service for one course is down" (partial result with the missing course named).
 
-На этапе подготовки документа реальный запрос к API не был подтверждён. Для автоматических тестов использовались имитированные ответы языковой модели (mock responses).
+## Evaluation Plan
 
-Архитектура такая:
-![img.png]
+Automated tests with `node --test`: at least 12 project tests including the four mandatory guardrail scenarios (prompt injection, repeated tool failure, unapproved action, execution limit), plus tests for validation, retries, replanning, adapters, and output verification. Manual runs with a real LLM on the example requests, recording the traces in `logs/`.
 
-Выполнение ограничено четырьмя циклами обращения к языковой модели. В каждом цикле допускается не более пяти вызовов инструментов.
+## Weekly Milestones
 
-Запись данных во внешние системы запрещена.
-Примеры запросов
-Вопрос пользователя	Действие системы
-«Сколько кредитов у AI101?»	Вызов инструмента информации о дисциплине
-«Какие дедлайны установлены для ML201?»	Вызов инструмента сроков сдачи
-«Как подготовиться к экзамену?»	Прямой ответ языковой модели без инструментов
-«Когда нужно сдать CS999?»	Обработка отсутствующей дисциплины
-
-План тестирования и оценки
-Для проверки системы планируется использовать встроенный тестовый модуль Node.js.
-
-Автоматические тесты будут применять заранее подготовленные ответы модели, обеспечивающие воспроизводимость результатов.
-
-Проверка включает:
-- Корректность результатов обоих инструментов.
-- Обработку неизвестных дисциплин и неправильных аргументов.
-- Ответы без использования инструментов.
-- Самостоятельный выбор и выполнение инструментов языковой моделью.
-- Обработку некорректных вызовов и ошибок API.
-- Ограничение количества циклов выполнения.
-- Проверку некорректного пользовательского ввода.
-Для запуска проверок предусмотрены следующие команды:
-npm test
-npm run proposal
-npm run report -- 10
-npm run report -- 11
-
-
-После настройки API-ключа необходимо отдельно проверить подключение к реальной языковой модели.
-
-Результаты тестов с имитированными ответами нельзя представлять как подтверждение успешной интеграции с реальным API.
-План работы по неделям
-Неделя	Период	Планируемые работы
-Week 10	2–8 ноября	Определение идеи проекта, выбор уровня C, разработка архитектуры, описание инструментов и подготовка предложения
-Week 11	9–15 ноября	Настройка Node.js, создание API-модуля, CLI, первого механизма вызова инструментов, тестов и документации
-Week 12	16–22 ноября	Разработка схем входных и выходных данных, улучшение учебных сценариев, удобства использования и тестов
-Week 13	23–29 ноября	Проверка работы двух инструментов с реальной языковой моделью, журналирование и обработка ошибок
-Week 14	30 ноября – 6 декабря	Завершение механизма вызова инструментов и подготовка демонстраций
-Week 15	7–13 декабря	Повышение надёжности, проверка аргументов, дополнительные тесты и моделирование ошибок
-Week 16	14–20 декабря	Оценка работы на реалистичных вопросах, улучшение системы и подготовка отчёта
-Week 17	21–22 декабря	Завершение README, итогового отчёта и демонстрации, предоставление ссылки на репозиторий и хеша коммита
+- Week 10: proposal, topic, tool and architecture design.
+- Week 11: LLM provider adapter and first working request.
+- Week 12: core tools, data, schedule aggregation, validation, first tests.
+- Week 13: tool-calling loop with five tools and permission policies.
+- Week 14: multi-step state, planning, stopping conditions; paper selection.
+- Week 15: guardrails, limits, approval, tracing, failure and recovery tests.
+- Week 16: full evaluation run, failure analysis, documentation, paper preparation.
+- Week 17: final submission, demonstration and defence.

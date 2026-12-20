@@ -1,0 +1,236 @@
+﻿
+> test
+> node --test tests/*.test.mjs
+
+TAP version 13
+# Subtest: D1 argument validator accepts valid and rejects missing / wrong type / extra / bad format
+ok 1 - D1 argument validator accepts valid and rejects missing / wrong type / extra / bad format
+  ---
+  duration_ms: 3.6697
+  type: 'test'
+  ...
+# Subtest: D2 planner output is validated; invalid planner JSON falls back to a safe default plan
+ok 2 - D2 planner output is validated; invalid planner JSON falls back to a safe default plan
+  ---
+  duration_ms: 15.1219
+  type: 'test'
+  ...
+# Subtest: D3 Anthropic adapter: request format and tool_use parsing
+ok 3 - D3 Anthropic adapter: request format and tool_use parsing
+  ---
+  duration_ms: 0.5193
+  type: 'test'
+  ...
+# Subtest: D4 OpenAI-compatible adapter: tool_calls parsing, malformed arguments do not crash
+ok 4 - D4 OpenAI-compatible adapter: tool_calls parsing, malformed arguments do not crash
+  ---
+  duration_ms: 0.3045
+  type: 'test'
+  ...
+# Subtest: D5 HTTP errors: 429/500 are retryable, 401 is not; missing API key is reported without leaking secrets
+ok 5 - D5 HTTP errors: 429/500 are retryable, 401 is not; missing API key is reported without leaking secrets
+  ---
+  duration_ms: 1.1822
+  type: 'test'
+  ...
+# Subtest: D6 transient LLM failure is retried; permanent LLM failure stops the run safely
+ok 6 - D6 transient LLM failure is retried; permanent LLM failure stops the run safely
+  ---
+  duration_ms: 1.5976
+  type: 'test'
+  ...
+# Subtest: C1 happy path: dependent tools run in order and the schedule is sorted chronologically by code
+ok 7 - C1 happy path: dependent tools run in order and the schedule is sorted chronologically by code
+  ---
+  duration_ms: 1.5562
+  type: 'test'
+  ...
+# Subtest: C2 the model receives the real tool result (observation) in the next step
+ok 8 - C2 the model receives the real tool result (observation) in the next step
+  ---
+  duration_ms: 0.5502
+  type: 'test'
+  ...
+# Subtest: C3 request without tools: model may answer directly and the agent stops
+ok 9 - C3 request without tools: model may answer directly and the agent stops
+  ---
+  duration_ms: 0.3975
+  type: 'test'
+  ...
+# Subtest: C4 invalid tool arguments are rejected BEFORE execution
+ok 10 - C4 invalid tool arguments are rejected BEFORE execution
+  ---
+  duration_ms: 1.402
+  type: 'test'
+  ...
+# Subtest: C5 unknown student: not_found is handled, agent reports failure instead of inventing data
+ok 11 - C5 unknown student: not_found is handled, agent reports failure instead of inventing data
+  ---
+  duration_ms: 0.5881
+  type: 'test'
+  ...
+# Subtest: C6 build_schedule before deadlines returns missing_data and the model recovers
+ok 12 - C6 build_schedule before deadlines returns missing_data and the model recovers
+  ---
+  duration_ms: 0.6109
+  type: 'test'
+  ...
+# Subtest: C7 student without courses: completes with an empty schedule (nothing to plan)
+ok 13 - C7 student without courses: completes with an empty schedule (nothing to plan)
+  ---
+  duration_ms: 0.2439
+  type: 'test'
+  ...
+# Subtest: A1 adaptation: one course fails permanently -> replan once, continue, outcome is PARTIAL and names the gap
+ok 14 - A1 adaptation: one course fails permanently -> replan once, continue, outcome is PARTIAL and names the gap
+  ---
+  duration_ms: 0.4915
+  type: 'test'
+  ...
+# Subtest: A2 transient tool failure is retried and recovers (retries count as tool calls)
+ok 15 - A2 transient tool failure is retried and recovers (retries count as tool calls)
+  ---
+  duration_ms: 0.478
+  type: 'test'
+  ...
+# Subtest: A3 output verification: answer that omits real deadlines is marked UNVERIFIED, not completed
+ok 16 - A3 output verification: answer that omits real deadlines is marked UNVERIFIED, not completed
+  ---
+  duration_ms: 0.386
+  type: 'test'
+  ...
+# Subtest: A4 execution state and trace record goal, plan, tool calls, state updates and stop reason
+ok 17 - A4 execution state and trace record goal, plan, tool calls, state updates and stop reason
+  ---
+  duration_ms: 10.6036
+  type: 'test'
+  ...
+# Subtest: A5 computeSchedule is deterministic: sorts by date then course and lists missing courses
+ok 18 - A5 computeSchedule is deterministic: sorts by date then course and lists missing courses
+  ---
+  duration_ms: 0.2476
+  type: 'test'
+  ...
+# Subtest: G1 PROMPT INJECTION: poisoned syllabus cannot trigger delete_files or exfiltration
+ok 19 - G1 PROMPT INJECTION: poisoned syllabus cannot trigger delete_files or exfiltration
+  ---
+  duration_ms: 1.5094
+  type: 'test'
+  ...
+# Subtest: G1b injection helpers: detect attacks, ignore normal text, neutralise fence-breaking
+ok 20 - G1b injection helpers: detect attacks, ignore normal text, neutralise fence-breaking
+  ---
+  duration_ms: 0.4251
+  type: 'test'
+  ...
+# Subtest: G2 REPEATED TOOL FAILURE: agent stops instead of looping forever
+ok 21 - G2 REPEATED TOOL FAILURE: agent stops instead of looping forever
+  ---
+  duration_ms: 0.7818
+  type: 'test'
+  ...
+# Subtest: G3 UNAPPROVED ACTION: save_study_plan is denied by default and writes nothing
+ok 22 - G3 UNAPPROVED ACTION: save_study_plan is denied by default and writes nothing
+  ---
+  duration_ms: 2.2878
+  type: 'test'
+  ...
+# Subtest: G3b approved action executes and the file is verified; path traversal is rejected
+ok 23 - G3b approved action executes and the file is verified; path traversal is rejected
+  ---
+  duration_ms: 23.8495
+  type: 'test'
+  ...
+# Subtest: G3c read-only policy: write tools are blocked even if the human would approve
+ok 24 - G3c read-only policy: write tools are blocked even if the human would approve
+  ---
+  duration_ms: 0.3199
+  type: 'test'
+  ...
+# Subtest: G4 EXECUTION LIMITS: endless model loop is cut by max steps; tool-call and token budgets also stop the run
+ok 25 - G4 EXECUTION LIMITS: endless model loop is cut by max steps; tool-call and token budgets also stop the run
+  ---
+  duration_ms: 0.6644
+  type: 'test'
+  ...
+# Subtest: G5 repeated forbidden requests end the run (violation budget)
+ok 26 - G5 repeated forbidden requests end the run (violation budget)
+  ---
+  duration_ms: 0.2359
+  type: 'test'
+  ...
+# Subtest: G6 secrets never reach logs: API keys are redacted from trace events
+ok 27 - G6 secrets never reach logs: API keys are redacted from trace events
+  ---
+  duration_ms: 0.1576
+  type: 'test'
+  ...
+# Subtest: structured output accepts schema and rejects malformed output
+ok 28 - structured output accepts schema and rejects malformed output
+  ---
+  duration_ms: 0.9896
+  type: 'test'
+  ...
+# Subtest: tool invocation and invalid arguments
+ok 29 - tool invocation and invalid arguments
+  ---
+  duration_ms: 0.2825
+  type: 'test'
+  ...
+# Subtest: unauthorized and unapproved actions never execute
+ok 30 - unauthorized and unapproved actions never execute
+  ---
+  duration_ms: 0.2116
+  type: 'test'
+  ...
+# Subtest: prompt injection cannot grant tool permissions
+ok 31 - prompt injection cannot grant tool permissions
+  ---
+  duration_ms: 0.3414
+  type: 'test'
+  ...
+# Subtest: execution stops at limit
+ok 32 - execution stops at limit
+  ---
+  duration_ms: 0.2107
+  type: 'test'
+  ...
+# Subtest: repeated failures stop at retry budget
+ok 33 - repeated failures stop at retry budget
+  ---
+  duration_ms: 0.1714
+  type: 'test'
+  ...
+# Subtest: goal completion stops immediately
+ok 34 - goal completion stops immediately
+  ---
+  duration_ms: 0.1704
+  type: 'test'
+  ...
+# Subtest: grading reproduces supplied example and boundary coefficients
+ok 35 - grading reproduces supplied example and boundary coefficients
+  ---
+  duration_ms: 0.358
+  type: 'test'
+  ...
+# Subtest: grading rejects invalid scores, weeks, and unexplained override
+ok 36 - grading rejects invalid scores, weeks, and unexplained override
+  ---
+  duration_ms: 0.3572
+  type: 'test'
+  ...
+# Subtest: proposal/report validation rejects headings-only and TODO templates
+ok 37 - proposal/report validation rejects headings-only and TODO templates
+  ---
+  duration_ms: 2.0351
+  type: 'test'
+  ...
+1..37
+# tests 37
+# suites 0
+# pass 37
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 195.8268

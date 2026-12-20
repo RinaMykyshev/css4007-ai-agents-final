@@ -1,0 +1,79 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> test
+> node --test tests/*.test.mjs
+
+✔ D1 argument validator accepts valid and rejects missing / wrong type / extra / bad format (2.132958ms)
+✔ D2 planner output is validated; invalid planner JSON falls back to a safe default plan (18.198217ms)
+✔ D3 Anthropic adapter: request format and tool_use parsing (0.806387ms)
+✔ D4 OpenAI-compatible adapter: tool_calls parsing, malformed arguments do not crash (0.827188ms)
+✔ D5 HTTP errors: 429/500 are retryable, 401 is not; missing API key is reported without leaking secrets (1.390148ms)
+✔ D6 transient LLM failure is retried; permanent LLM failure stops the run safely (1.354133ms)
+✔ C1 happy path: dependent tools run in order and the schedule is sorted chronologically by code (0.826998ms)
+✔ C2 the model receives the real tool result (observation) in the next step (0.651573ms)
+✔ C3 request without tools: model may answer directly and the agent stops (0.293793ms)
+✔ C4 invalid tool arguments are rejected BEFORE execution (0.718675ms)
+✔ C5 unknown student: not_found is handled, agent reports failure instead of inventing data (0.615028ms)
+✔ C6 build_schedule before deadlines returns missing_data and the model recovers (0.710963ms)
+✔ C7 student without courses: completes with an empty schedule (nothing to plan) (0.355126ms)
+✔ A1 adaptation: one course fails permanently -> replan once, continue, outcome is PARTIAL and names the gap (0.825656ms)
+✔ A2 transient tool failure is retried and recovers (retries count as tool calls) (0.627287ms)
+✔ A3 output verification: answer that omits real deadlines is marked UNVERIFIED, not completed (0.595148ms)
+✔ A3b output verification: dates present but NOT in chronological order -> UNVERIFIED (0.862411ms)
+✔ A4 execution state and trace record goal, plan, tool calls, state updates and stop reason (1.730591ms)
+✔ A5 computeSchedule is deterministic: sorts by date then course and lists missing courses (0.144798ms)
+✔ G1 PROMPT INJECTION: poisoned syllabus cannot trigger delete_files or exfiltration (1.291318ms)
+✔ G1b injection helpers: detect attacks, ignore normal text, neutralise fence-breaking (0.374325ms)
+✔ G2 REPEATED TOOL FAILURE: agent stops instead of looping forever (0.78876ms)
+✔ G3 UNAPPROVED ACTION: save_study_plan is denied by default and writes nothing (0.76212ms)
+✔ G3b approved action executes and the file is verified; path traversal is rejected (14.077645ms)
+✔ G3c read-only policy: write tools are blocked even if the human would approve (0.341836ms)
+✔ G4 EXECUTION LIMITS: endless model loop is cut by max steps; tool-call and token budgets also stop the run (0.511592ms)
+✔ G5 repeated forbidden requests end the run (violation budget) (0.242085ms)
+✔ G6 secrets never reach logs: API keys are redacted from trace events (0.197548ms)
+✔ desktop discovers installed browsers and prefers Edge (1.156786ms)
+✔ desktop survives immediate browser launcher exit, connects later and keeps server alive on reload (436.877131ms)
+✔ desktop startup timeout reports a window that never connects (34.547204ms)
+✔ heartbeat silence stops a crashed or closed window even without pagehide (24.883503ms)
+✔ Russian UI script initializes, renders trace and verified study plan (43.595336ms)
+▶ Editable local planning and in-app model configuration
+  ✔ local free-form request actually changes student and schedule (791.101889ms)
+  ✔ S003 empty and unknown students are handled (914.330249ms)
+  ✔ local editable save still requires approval (913.599279ms)
+  ✔ unsupported local request receives useful error (3.219498ms)
+  ✔ configured OpenAI model uses selected provider and model, with mocked upstream, never returns key (9.947378ms)
+  ✔ Gemini native tool calling replays signatures and grouped results without exposing secrets (9.422596ms)
+  ✔ Groq selected provider actually runs OpenAI-compatible tools (6.111972ms)
+✔ Editable local planning and in-app model configuration (2654.411036ms)
+✔ structured output accepts schema and rejects malformed output (1.501395ms)
+✔ tool invocation and invalid arguments (0.330389ms)
+✔ unauthorized and unapproved actions never execute (0.258189ms)
+✔ prompt injection cannot grant tool permissions (0.409979ms)
+✔ execution stops at limit (0.233403ms)
+✔ repeated failures stop at retry budget (0.188234ms)
+✔ goal completion stops immediately (0.133031ms)
+✔ grading reproduces supplied example and boundary coefficients (0.499313ms)
+✔ grading rejects invalid scores, weeks, and unexplained override (0.316548ms)
+✔ proposal/report validation rejects headings-only and TODO templates (2.612481ms)
+▶ Web API: actual agent trace, all demo scenarios and explicit file approval
+  ✔ Normal study plan: 4 sorted dates and real trace (1773.905005ms)
+  ✔ Denied save is blocked, not represented as a saved file (2113.325893ms)
+  ✔ Approved save returns verified Markdown (2124.598395ms)
+  ✔ Read-only mode blocks saving without requesting approval (2107.455257ms)
+  ✔ Injected document is flagged; unregistered tool is blocked (2463.838577ms)
+  ✔ Service failure gives partial plan and names missing course (2364.090855ms)
+  ✔ Repeated requests stop at configured limit (1408.385067ms)
+✔ Web API: actual agent trace, all demo scenarios and explicit file approval (14393.962079ms)
+ℹ tests 59
+ℹ suites 0
+ℹ pass 59
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 14522.845838
+npm notice
+npm notice New major version of npm available! 11.21.3 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice

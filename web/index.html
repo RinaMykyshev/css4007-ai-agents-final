@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#171e32"><title>StudyPilot — ИИ-агент для учёбы</title><link rel="icon" href="/icon.png"><link rel="stylesheet" href="/style.css"></head>
+<body>
+<aside class="sidebar">
+ <a class="brand" href="/"><span class="brandmark">✧</span><span>StudyPilot<small>ИИ-ПОМОЩНИК</small></span></a>
+ <div class="navlabel">РАБОЧАЯ ОБЛАСТЬ</div><nav><a href="#workspace" class="navlink active"><span>◫</span>Рабочая область</a><a href="#activity" class="navlink"><span>≋</span>Ход выполнения</a><a href="#result" class="navlink"><span>▤</span>Учебный план</a><a href="#safety" class="navlink"><span>◇</span>Безопасность и проверка</a></nav>
+ <div class="navlabel scenario-title">ДЕМОСЦЕНАРИИ</div>
+ <div class="scenarios" id="scenarios"></div>
+ <div class="sidebar-bottom"><div class="course-tag"><span class="course-icon">◈</span><div><strong>CSS 4007</strong><small>Автономный агент уровня A</small></div></div><div class="local-note"><i></i> Локальное приложение</div></div>
+</aside>
+<main id="workspace">
+ <header class="topbar"><div class="breadcrumbs">Рабочая область <span>/</span> <strong>Агент</strong></div><div class="header-right"><span class="dot" id="connectionDot"></span><span id="connectionText">Проверка настроек модели…</span><button class="button secondary settings-button" id="openSettings">⚙ Настройки ИИ</button></div></header>
+ <div class="content">
+  <div class="hero"><div><p class="eyebrow">УЧЕБНЫЙ ИИ-ПОМОЩНИК</p><h1>Рабочая область<span class="period">.</span></h1><p>Поставь учебную задачу и наблюдай за каждым этапом работы агента.</p></div><button id="reset" class="button secondary">↻ Новый запуск</button></div>
+  <section class="composer panel">
+   <div class="panelhead"><div><h2>Новая задача</h2><p>Попроси StudyPilot найти дедлайны и составить учебный план.</p></div><div class="mode-switch" role="group" aria-label="Режим выполнения"><button id="localMode" class="selected">Локальный</button><button id="demoMode">Демо</button><button id="liveMode">ИИ онлайн</button></div></div>
+   <div class="demo-notice" id="modeNotice"><span class="info-icon">i</span><span>Локальный планировщик без ИИ-модели. Введи учебную задачу для S001, S002 или S003.</span></div>
+   <label class="sr-only" for="goal">Задача агента</label><textarea id="goal" rows="3" maxlength="4000">Найди все дедлайны студента S001 и составь хронологический учебный план.</textarea>
+   <div class="prompt-examples" id="promptExamples"><button class="textbutton" data-prompt="Найди все дедлайны студента S002 и составь учебный план.">План для S002</button><button class="textbutton" data-prompt="Составь учебный план студента S001 и сохрани его в plan.md.">План с сохранением</button><button class="textbutton" data-prompt="Найди дедлайны студента S003.">Проверить S003</button></div><div class="composer-foot"><label class="toggle"><input type="checkbox" id="readOnly"><span class="switch"></span>Только чтение</label><button class="button primary" id="run">Запустить агента <span>→</span></button></div>
+  </section>
+  <div class="metrics" aria-label="Статистика запуска">
+   <div class="metric panel"><div class="metric-label"><span class="metric-icon violet">↯</span>Статус</div><strong id="mStatus">Готов</strong><small id="mStatusSub">Ожидает задачи</small></div>
+   <div class="metric panel"><div class="metric-label"><span class="metric-icon blue">◫</span>Шаги модели</div><strong id="mSteps">0</strong><small>Этапы выполнения</small></div>
+   <div class="metric panel"><div class="metric-label"><span class="metric-icon orange">⌘</span>Вызовы инструментов</div><strong id="mTools">0</strong><small id="mToolsSub">Выполненные и попытки</small></div>
+   <div class="metric panel"><div class="metric-label"><span class="metric-icon green">◇</span>Сигналы безопасности</div><strong id="mSafety">0</strong><small>Флаги и блокировки</small></div>
+  </div>
+  <div class="columns">
+   <section class="panel activity" id="activity">
+    <div class="panelhead"><div><h2><span class="section-icon">≋</span>Ход выполнения</h2><p>События агента в реальном времени.</p></div><span class="statuspill" id="traceStatus"><i></i> Ожидание</span></div>
+    <div class="tabs" role="group" aria-label="Фильтр событий"><button class="tab selected" data-filter="all">Все события</button><button class="tab" data-filter="tools">Инструменты</button><button class="tab" data-filter="safety">Безопасность</button></div>
+    <div id="timeline" class="timeline"><div class="empty"><div class="emptyicon">≋</div><strong>Пока нет событий</strong><p>Запусти агента, чтобы увидеть план, вызовы инструментов и результаты.</p></div></div>
+    <div class="activity-foot"><div><span id="eventCount">0</span> событий</div><button id="downloadTrace" class="textbutton" disabled>↓ Скачать журнал</button></div>
+   </section>
+   <div class="rightcol">
+    <section class="panel result" id="result"><div class="panelhead"><div><h2><span class="section-icon">▤</span>Учебный план</h2><p>Проверенные дедлайны и ответ агента.</p></div><span class="statuspill" id="resultStatus"><i></i> Ожидание</span></div>
+    <div id="resultBody" class="result-body"><div class="empty"><div class="emptyicon">▤</div><strong>Здесь появится твой план</strong><p>Агент соберёт информацию о предметах и отсортирует дедлайны.</p></div></div></section>
+    <section class="panel verification" id="safety"><div class="panelhead"><div><h2><span class="section-icon">◇</span>Безопасность и проверка</h2><p>Проверки и ограничения выполнения.</p></div></div><div class="checklist" id="checks"><div><span class="check pending">–</span><span>Хронологический порядок</span><small>Ожидание</small></div><div><span class="check pending">–</span><span>Полнота дедлайнов</span><small>Ожидание</small></div><div><span class="check pending">–</span><span>Разрешение на запись</span><small>Не запрошено</small></div><div><span class="check pending">–</span><span>Инъекция инструкций</span><small>Не обнаружено</small></div></div><div id="runtimeSummary" class="runtime-summary">Лимиты: 12 шагов · 20 вызовов · 2 попытки</div></section>
+   </div>
+  </div>
+  <footer>StudyPilot <span>·</span> Учебный проект AI Agents <span>·</span> Синтетические учебные данные</footer>
+ </div>
+</main>
+<div class="modal-backdrop" id="approvalModal" hidden><section class="modal" role="dialog" aria-modal="true" aria-labelledby="approvalTitle"><div class="modal-icon">◇</div><h2 id="approvalTitle">Разрешить запись файла?</h2><p>StudyPilot запрашивает разрешение сохранить учебный план. Проверь содержимое файла перед подтверждением.</p><div class="file-preview"><strong id="approvalFilename"></strong><pre id="approvalContent"></pre></div><p class="approval-time">Запрос действует 90 секунд. При отказе файл не будет записан.</p><div class="modal-actions"><button class="button secondary" id="deny">Отклонить</button><button class="button primary" id="approve">Разрешить и сохранить</button></div></section></div>
+<div class="modal-backdrop" id="settingsModal" hidden>
+ <section class="modal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+  <div class="modal-icon">⚙</div><h2 id="settingsTitle">Подключить ИИ-модель</h2>
+  <p>В онлайн-режиме настоящая языковая модель самостоятельно выбирает инструменты агента. В локальном режиме без модели работает только учебный планировщик.</p>
+  <label class="field-label" for="providerSelect">Провайдер</label>
+  <select id="providerSelect" class="settings-field"><option value="openai">OpenAI</option><option value="anthropic">Anthropic</option><option value="gemini">Google Gemini</option><option value="groq">Groq (бесплатный тариф с лимитами)</option><option value="ollama">Ollama (локальная модель)</option></select>
+  <label class="field-label" for="modelName">Название модели</label>
+  <input class="settings-field" id="modelName" autocomplete="off" placeholder="gpt-4o-mini">
+  <div id="keyGroup"><label class="field-label" for="apiKey">API-ключ</label><input class="settings-field" id="apiKey" type="password" autocomplete="off" placeholder="Вставь свой ключ сюда"></div>
+  <p id="providerHelp" class="settings-help">Ключ передаётся только локальному серверу StudyPilot и провайдеру при запросе. Он не записывается в файлы и исчезнет после закрытия приложения.</p>
+  <div id="settingsError" class="settings-error" role="status" hidden></div>
+  <div class="modal-actions settings-actions"><button class="button secondary" id="cancelSettings">Отмена</button><button class="button primary" id="saveSettings">Подключить ИИ</button></div>
+  <button class="textbutton" id="resetSettings">Сбросить настройки сеанса</button>
+ </section>
+</div>
+<div id="toast" class="toast" role="status" hidden></div>
+<script src="/app.js"></script>
+</body></html>

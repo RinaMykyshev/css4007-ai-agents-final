@@ -12,6 +12,8 @@
     "report": "node scripts/validate-weekly-report.mjs",
     "activity": "node scripts/analyze-commits.mjs",
     "grade": "node scripts/evaluate-progress.mjs",
-    "ask": "node src/cli.mjs"
+    "start": "node src/cli.mjs",
+    "demo": "node src/cli.mjs --mock",
+    "web": "node src/web-server.mjs"
   }
 }

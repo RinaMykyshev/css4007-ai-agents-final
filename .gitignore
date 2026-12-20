@@ -13,8 +13,16 @@ Thumbs.db
 .private/
 *.pem
 *.key
-.env
-.env.*
-!.env.example
-node_modules/
-.idea/
+
+logs/
+output/
+
+# Desktop launcher runtime
+desktop-error.log
+desktop-native/*.o
+desktop-native/*.a
+desktop-native/*.dll
+desktop-native/verify_launcher
+desktop-native/icon.*
+
+desktop-launch.log
