@@ -1,6 +1,6 @@
 const $=id=>document.getElementById(id);
 const el=(tag,cls,txt)=>{const x=document.createElement(tag);if(cls)x.className=cls;if(txt!==undefined)x.textContent=txt;return x;};
-let config,mode='local',scenario='plan',events=[],filter='all',busy=false,approvalId=null,result=null,toastTimer,latestLimits=null;
+let config,mode='demo',scenario='plan',events=[],filter='all',busy=false,approvalId=null,result=null,toastTimer,latestLimits=null;
 const statuses={completed:'Завершено',partial:'Частично',unverified:'Не проверено',failed:'Ошибка'};
 const stopLabels={goal_completed:'Цель достигнута',step_limit:'Лимит шагов',tool_call_limit:'Лимит вызовов',token_limit:'Лимит токенов',repeated_tool_failure:'Повторяющиеся ошибки',repeated_violations:'Повторяющиеся нарушения',llm_error:'Ошибка ИИ-модели'};
 const titlesRu={'Project submission':'Сдача проекта','Final exam':'Итоговый экзамен','Assignment 4':'Задание 4','SQL lab report':'Отчёт по лабораторной SQL'};
@@ -36,13 +36,12 @@ function selectScenario(key){
  $('goal').title=config.scenarios[key].description;
 }
 function setMode(next){
- if(busy)return;
+ if(busy||!['demo','live'].includes(next))return;
  if(!config){notice('Подождите подключения к серверу.');return;}
  if(next==='live'&&!config?.liveAvailable){openSettings();return;}
- $('localMode').classList.toggle('selected',next==='local');
  mode=next;$('demoMode').classList.toggle('selected',next==='demo');$('liveMode').classList.toggle('selected',next==='live');
  $('goal').readOnly=next==='demo';
- $('modeNotice').lastElementChild.textContent=next==='demo'?'Фиксированный демосценарий · реальные инструменты и проверки. Выбери пример слева.':next==='local'?'Локальный планировщик без ИИ-модели. Введи учебную задачу для S001, S002 или S003.':(config.provider==='ollama'?'Локальная языковая модель · ':'ИИ-модель · ')+config.provider+' / '+config.model+'. Модель самостоятельно выбирает инструменты.';
+ $('modeNotice').lastElementChild.textContent=next==='demo'?'Фиксированный демосценарий · реальные инструменты и проверки. Выбери пример слева.':(config.provider==='ollama'?'Локальная языковая модель · ':'ИИ-модель · ')+config.provider+' / '+config.model+'. Модель самостоятельно выбирает инструменты.';
  $('promptExamples').hidden=next==='demo';
  document.querySelectorAll('.scenario').forEach(b=>b.classList.toggle('selected',next==='demo'&&b.dataset.scenario===scenario));
  if(next==='demo')$('goal').value=config.scenarios[scenario].goal;else $('goal').focus();
@@ -64,10 +63,11 @@ async function initialize(){
  try{
  config=await (await fetch('/api/config')).json();
  if(config.desktop)startDesktopHeartbeat();
- $('connectionText').textContent=config.liveAvailable?'ИИ настроен · проверка при запуске':'Локальный режим доступен';
+ $('connectionText').textContent=config.liveAvailable?'ИИ настроен · проверка при запуске':'Демо доступно без API-ключа';
  $('connectionDot').classList.toggle('off',!config.liveAvailable);
  for(const [key,item] of Object.entries(config.scenarios)){const b=el('button','scenario');b.dataset.scenario=key;b.title=item.description;b.append(el('span','scene-icon',sceneIcons[key]),document.createTextNode(labels[key]));b.addEventListener('click',()=>selectScenario(key));$('scenarios').append(b);}
  $('goal').value=config.scenarios[scenario].goal;
+ setMode(config.liveAvailable?'live':'demo');
  $('liveMode').title=config.liveAvailable?'Использовать настроенную ИИ-модель':'Подключить ИИ-модель';
  }catch{notice('Не удалось подключиться к StudyPilot.');$('connectionText').textContent='Сервер отключён';}
 }
@@ -143,7 +143,7 @@ function renderResult(r){
  if(r.saved){const b=el('button','button secondary savebutton','↓ Скачать подтверждённый план');b.addEventListener('click',()=>download(r.saved.filename,r.saved.content,'text/markdown'));body.append(b);}
  renderChecks(r);
 }
-function setBusy(value){busy=value;$('run').disabled=value;$('run').textContent=value?'Агент работает…':'Запустить агента →';$('reset').disabled=value;$('demoMode').disabled=value;$('liveMode').disabled=value;$('localMode').disabled=value;$('openSettings').disabled=value;$('readOnly').disabled=value;document.querySelectorAll('.scenario').forEach(b=>b.disabled=value);$('goal').readOnly=value||mode==='demo';}
+function setBusy(value){busy=value;$('run').disabled=value;$('run').textContent=value?'Агент работает…':'Запустить агента →';$('reset').disabled=value;$('demoMode').disabled=value;$('liveMode').disabled=value;$('openSettings').disabled=value;$('readOnly').disabled=value;document.querySelectorAll('.scenario').forEach(b=>b.disabled=value);$('goal').readOnly=value||mode==='demo';}
 async function approve(approved){
  if(!approvalId)return;
  const id=approvalId;$('approve').disabled=true;$('deny').disabled=true;
@@ -152,7 +152,7 @@ async function approve(approved){
 }
 function receive(msg){
  if(msg.type==='event'){addEvent(msg.event);return;}
- if(msg.type==='start'){$('mStatusSub').textContent=msg.mode==='demo'?'Демосценарий':msg.mode==='local'?'Детерминированный планировщик':'ИИ-модель · '+msg.model;return;}
+ if(msg.type==='start'){$('mStatusSub').textContent=msg.mode==='demo'?'Демосценарий':'ИИ-модель · '+msg.model;return;}
  if(msg.type==='approval_required'){approvalId=msg.id;$('approvalFilename').textContent=msg.filename;$('approvalContent').textContent=msg.content;$('approvalModal').hidden=false;$('deny').focus();return;}
  if(msg.type==='result'){renderResult(msg);return;}
  if(msg.type==='error')throw Error(msg.error);
@@ -196,9 +196,9 @@ async function submitSettings(reset=false){
   if(!response.ok)throw Error(reply.error||'Не удалось настроить ИИ.');
   config={...config,...reply};
   $('apiKey').value='';$('settingsModal').hidden=true;
-  $('connectionText').textContent=config.liveAvailable?'ИИ настроен · проверка при запуске':'Локальный режим доступен';
+  $('connectionText').textContent=config.liveAvailable?'ИИ настроен · проверка при запуске':'Демо доступно без API-ключа';
   $('connectionDot').classList.toggle('off',!config.liveAvailable);
-  setMode(config.liveAvailable&&!reset?'live':'local');
+  setMode(config.liveAvailable&&!reset?'live':'demo');
   if(!reset)notice('Настройки применены. Введи запрос и запусти агента.');
  }catch(e){$('settingsError').textContent=e.message;$('settingsError').hidden=false;}
  finally{$('saveSettings').disabled=false;$('resetSettings').disabled=false;}
@@ -208,7 +208,6 @@ $('providerSelect').addEventListener('change',()=>{$('modelName').value=modelDef
 $('cancelSettings').addEventListener('click',()=>{$('apiKey').value='';$('settingsModal').hidden=true;});
 $('saveSettings').addEventListener('click',()=>submitSettings());
 $('resetSettings').addEventListener('click',()=>submitSettings(true));
-$('localMode').addEventListener('click',()=>setMode('local'));
 document.querySelectorAll('[data-prompt]').forEach(b=>b.addEventListener('click',()=>{if(!busy){$('goal').value=b.dataset.prompt;$('goal').focus();}}));
 $('run').addEventListener('click',run);$('reset').addEventListener('click',reset);$('demoMode').addEventListener('click',()=>setMode('demo'));$('liveMode').addEventListener('click',()=>setMode('live'));$('approve').addEventListener('click',()=>approve(true));$('deny').addEventListener('click',()=>approve(false));
 $('downloadTrace').addEventListener('click',()=>download('studypilot-trace.jsonl',events.map(x=>JSON.stringify(x)).join('\n')+'\n','application/x-ndjson'));

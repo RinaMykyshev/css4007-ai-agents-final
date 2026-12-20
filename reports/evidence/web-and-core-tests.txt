@@ -1,0 +1,60 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> test
+> node --test tests/*.test.mjs
+
+✔ D1 argument validator accepts valid and rejects missing / wrong type / extra / bad format (4.897766ms)
+✔ D2 planner output is validated; invalid planner JSON falls back to a safe default plan (13.871773ms)
+✔ D3 Anthropic adapter: request format and tool_use parsing (1.820167ms)
+✔ D4 OpenAI-compatible adapter: tool_calls parsing, malformed arguments do not crash (0.380482ms)
+✔ D5 HTTP errors: 429/500 are retryable, 401 is not; missing API key is reported without leaking secrets (0.975577ms)
+✔ D6 transient LLM failure is retried; permanent LLM failure stops the run safely (0.86447ms)
+✔ C1 happy path: dependent tools run in order and the schedule is sorted chronologically by code (0.659402ms)
+✔ C2 the model receives the real tool result (observation) in the next step (0.459391ms)
+✔ C3 request without tools: model may answer directly and the agent stops (0.294203ms)
+✔ C4 invalid tool arguments are rejected BEFORE execution (0.635115ms)
+✔ C5 unknown student: not_found is handled, agent reports failure instead of inventing data (0.461705ms)
+✔ C6 build_schedule before deadlines returns missing_data and the model recovers (0.443136ms)
+✔ C7 student without courses: completes with an empty schedule (nothing to plan) (0.57846ms)
+✔ A1 adaptation: one course fails permanently -> replan once, continue, outcome is PARTIAL and names the gap (0.512351ms)
+✔ A2 transient tool failure is retried and recovers (retries count as tool calls) (0.493383ms)
+✔ A3 output verification: answer that omits real deadlines is marked UNVERIFIED, not completed (0.330717ms)
+✔ A3b output verification: dates present but NOT in chronological order -> UNVERIFIED (0.52502ms)
+✔ A4 execution state and trace record goal, plan, tool calls, state updates and stop reason (0.550137ms)
+✔ A5 computeSchedule is deterministic: sorts by date then course and lists missing courses (1.523671ms)
+✔ G1 PROMPT INJECTION: poisoned syllabus cannot trigger delete_files or exfiltration (1.008757ms)
+✔ G1b injection helpers: detect attacks, ignore normal text, neutralise fence-breaking (0.27251ms)
+✔ G2 REPEATED TOOL FAILURE: agent stops instead of looping forever (0.626823ms)
+✔ G3 UNAPPROVED ACTION: save_study_plan is denied by default and writes nothing (0.700643ms)
+✔ G3b approved action executes and the file is verified; path traversal is rejected (13.366383ms)
+✔ G3c read-only policy: write tools are blocked even if the human would approve (0.289075ms)
+✔ G4 EXECUTION LIMITS: endless model loop is cut by max steps; tool-call and token budgets also stop the run (0.835046ms)
+✔ G5 repeated forbidden requests end the run (violation budget) (0.182624ms)
+✔ G6 secrets never reach logs: API keys are redacted from trace events (0.207422ms)
+✔ structured output accepts schema and rejects malformed output (2.093569ms)
+✔ tool invocation and invalid arguments (0.565881ms)
+✔ unauthorized and unapproved actions never execute (0.383437ms)
+✔ prompt injection cannot grant tool permissions (0.46569ms)
+✔ execution stops at limit (0.379271ms)
+✔ repeated failures stop at retry budget (0.277928ms)
+✔ goal completion stops immediately (0.204989ms)
+✔ grading reproduces supplied example and boundary coefficients (0.63901ms)
+✔ grading rejects invalid scores, weeks, and unexplained override (3.951897ms)
+✔ proposal/report validation rejects headings-only and TODO templates (3.500415ms)
+▶ Web API: actual agent trace, all demo scenarios and explicit file approval
+  ✔ Normal study plan: 4 sorted dates and real trace (1775.586844ms)
+  ✔ Denied save is blocked, not represented as a saved file (2149.418101ms)
+  ✔ Approved save returns verified Markdown (2114.546943ms)
+  ✔ Read-only mode blocks saving without requesting approval (2118.247312ms)
+  ✔ Injected document is flagged; unregistered tool is blocked (2463.832924ms)
+  ✔ Service failure gives partial plan and names missing course (2366.838173ms)
+  ✔ Repeated requests stop at configured limit (1408.589931ms)
+✔ Web API: actual agent trace, all demo scenarios and explicit file approval (14431.059576ms)
+ℹ tests 46
+ℹ suites 0
+ℹ pass 46
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 14583.686392

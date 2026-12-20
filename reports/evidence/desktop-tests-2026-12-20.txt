@@ -1,0 +1,65 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> test
+> node --test tests/*.test.mjs
+
+✔ D1 argument validator accepts valid and rejects missing / wrong type / extra / bad format (2.759723ms)
+✔ D2 planner output is validated; invalid planner JSON falls back to a safe default plan (16.394488ms)
+✔ D3 Anthropic adapter: request format and tool_use parsing (1.983171ms)
+✔ D4 OpenAI-compatible adapter: tool_calls parsing, malformed arguments do not crash (0.494085ms)
+✔ D5 HTTP errors: 429/500 are retryable, 401 is not; missing API key is reported without leaking secrets (1.460162ms)
+✔ D6 transient LLM failure is retried; permanent LLM failure stops the run safely (1.46483ms)
+✔ C1 happy path: dependent tools run in order and the schedule is sorted chronologically by code (1.376866ms)
+✔ C2 the model receives the real tool result (observation) in the next step (1.184427ms)
+✔ C3 request without tools: model may answer directly and the agent stops (0.566325ms)
+✔ C4 invalid tool arguments are rejected BEFORE execution (0.954339ms)
+✔ C5 unknown student: not_found is handled, agent reports failure instead of inventing data (0.903773ms)
+✔ C6 build_schedule before deadlines returns missing_data and the model recovers (1.250656ms)
+✔ C7 student without courses: completes with an empty schedule (nothing to plan) (0.555718ms)
+✔ A1 adaptation: one course fails permanently -> replan once, continue, outcome is PARTIAL and names the gap (1.191157ms)
+✔ A2 transient tool failure is retried and recovers (retries count as tool calls) (1.109343ms)
+✔ A3 output verification: answer that omits real deadlines is marked UNVERIFIED, not completed (0.966197ms)
+✔ A3b output verification: dates present but NOT in chronological order -> UNVERIFIED (1.632823ms)
+✔ A4 execution state and trace record goal, plan, tool calls, state updates and stop reason (2.876779ms)
+✔ A5 computeSchedule is deterministic: sorts by date then course and lists missing courses (0.187413ms)
+✔ G1 PROMPT INJECTION: poisoned syllabus cannot trigger delete_files or exfiltration (1.480853ms)
+✔ G1b injection helpers: detect attacks, ignore normal text, neutralise fence-breaking (0.498783ms)
+✔ G2 REPEATED TOOL FAILURE: agent stops instead of looping forever (0.864654ms)
+✔ G3 UNAPPROVED ACTION: save_study_plan is denied by default and writes nothing (0.893628ms)
+✔ G3b approved action executes and the file is verified; path traversal is rejected (14.265857ms)
+✔ G3c read-only policy: write tools are blocked even if the human would approve (0.412072ms)
+✔ G4 EXECUTION LIMITS: endless model loop is cut by max steps; tool-call and token budgets also stop the run (0.801759ms)
+✔ G5 repeated forbidden requests end the run (violation budget) (0.28464ms)
+✔ G6 secrets never reach logs: API keys are redacted from trace events (0.180322ms)
+✔ desktop discovers installed browsers and prefers Edge (1.799103ms)
+✔ desktop survives immediate browser launcher exit, connects later and keeps server alive on reload (427.395627ms)
+✔ desktop startup timeout reports a window that never connects (32.367684ms)
+✔ heartbeat silence stops a crashed or closed window even without pagehide (24.792494ms)
+✔ Russian UI script initializes, renders trace and verified study plan (27.601511ms)
+✔ structured output accepts schema and rejects malformed output (1.534976ms)
+✔ tool invocation and invalid arguments (0.439033ms)
+✔ unauthorized and unapproved actions never execute (0.27213ms)
+✔ prompt injection cannot grant tool permissions (0.359523ms)
+✔ execution stops at limit (0.366513ms)
+✔ repeated failures stop at retry budget (0.246021ms)
+✔ goal completion stops immediately (0.1524ms)
+✔ grading reproduces supplied example and boundary coefficients (0.414795ms)
+✔ grading rejects invalid scores, weeks, and unexplained override (0.550721ms)
+✔ proposal/report validation rejects headings-only and TODO templates (2.424016ms)
+▶ Web API: actual agent trace, all demo scenarios and explicit file approval
+  ✔ Normal study plan: 4 sorted dates and real trace (1783.163053ms)
+  ✔ Denied save is blocked, not represented as a saved file (2126.266318ms)
+  ✔ Approved save returns verified Markdown (2118.548941ms)
+  ✔ Read-only mode blocks saving without requesting approval (2108.398017ms)
+  ✔ Injected document is flagged; unregistered tool is blocked (2474.434119ms)
+  ✔ Service failure gives partial plan and names missing course (2368.222256ms)
+  ✔ Repeated requests stop at configured limit (1407.568279ms)
+✔ Web API: actual agent trace, all demo scenarios and explicit file approval (14440.185925ms)
+ℹ tests 51
+ℹ suites 0
+ℹ pass 51
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 14614.60059

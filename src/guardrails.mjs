@@ -1,5 +1,3 @@
-// All guardrails live in application code, NOT in the prompt.
-// The LLM can only *ask*; these functions decide what actually runs.
 
 // 1) Argument validation: a tiny JSON-Schema subset (string/integer/array, pattern, enum, length).
 export function validateArgs(schema, args) {

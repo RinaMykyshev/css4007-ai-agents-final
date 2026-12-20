@@ -4,7 +4,7 @@ import { once } from 'node:events';
 import path from 'node:path';
 import fs from 'node:fs/promises';
 import { server } from '../src/web-server.mjs';
-test('Editable local planning and in-app model configuration',async t=>{
+test('Two execution modes and in-app model configuration',async t=>{
  const nativeFetch=globalThis.fetch;
  server.listen(0,'127.0.0.1');await once(server,'listening');
  const url='http://127.0.0.1:'+server.address().port;
@@ -22,19 +22,19 @@ test('Editable local planning and in-app model configuration',async t=>{
    return {result,messages,logText};
  };
  try{
-   await t.test('local free-form request actually changes student and schedule',async()=>{
-     const {result,messages}=await run({mode:'local',goal:'Составь план и найди дедлайны студента S002.'});
-     assert.equal(messages[0].provider,'rule-based');assert.equal(result.outcome,'completed');assert.ok(result.schedule.some(x=>x.course_id==='DB301'));assert.ok(!result.schedule.some(x=>x.course_id==='ML201'));assert.equal(result.state.tokens,0);
+   await t.test('removed local mode and invalid modes are rejected before execution',async()=>{
+     for(const mode of ['local','unknown',undefined]){
+       const response=await post('/api/run',{mode,goal:'Найди дедлайны S002'});
+       assert.equal(response.status,400);
+       assert.match((await response.json()).error,/Выберите Демо или ИИ онлайн/);
+     }
    });
-   await t.test('S003 empty and unknown students are handled',async()=>{
-     const empty=await run({mode:'local',goal:'Найди дедлайны S003'});assert.equal(empty.result.schedule.length,0);assert.match(empty.result.answer,/нет зарегистрированных/);
-     const unknown=await run({mode:'local',goal:'Найди дедлайны S999'});assert.equal(unknown.result.outcome,'failed');
-   });
-   await t.test('local editable save still requires approval',async()=>{
-     const {result}=await run({mode:'local',goal:'Составь учебный план S001 и сохрани как newplan.md'},true);assert.equal(result.saved.filename,'newplan.md');assert.equal(result.verification.fileVerified,true);
-   });
-   await t.test('unsupported local request receives useful error',async()=>{
-     const response=await post('/api/run',{mode:'local',goal:'Привет как дела'});assert.equal(response.status,400);assert.match((await response.json()).error,/ID студента/);
+   await t.test('demo executes the selected fixed scenario, not arbitrary goal text',async()=>{
+     const {result,messages}=await run({mode:'demo',scenario:'plan',goal:'Найди дедлайны S999'});
+     assert.equal(messages[0].mode,'demo');
+     assert.match(messages[0].goal,/S001/);
+     assert.equal(result.outcome,'completed');
+     assert.ok(result.schedule.some(x=>x.course_id==='ML201'));
    });
    await t.test('configured OpenAI model uses selected provider and model, with mocked upstream, never returns key',async()=>{
      const key='sk-test-interactive-secret-123456';

@@ -1,0 +1,51 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> test
+> node --test tests/*.test.mjs
+
+✔ D1 argument validator accepts valid and rejects missing / wrong type / extra / bad format (1.785743ms)
+✔ D2 planner output is validated; invalid planner JSON falls back to a safe default plan (14.30848ms)
+✔ D3 Anthropic adapter: request format and tool_use parsing (0.867499ms)
+✔ D4 OpenAI-compatible adapter: tool_calls parsing, malformed arguments do not crash (0.420955ms)
+✔ D5 HTTP errors: 429/500 are retryable, 401 is not; missing API key is reported without leaking secrets (1.46564ms)
+✔ D6 transient LLM failure is retried; permanent LLM failure stops the run safely (1.508505ms)
+✔ C1 happy path: dependent tools run in order and the schedule is sorted chronologically by code (0.962092ms)
+✔ C2 the model receives the real tool result (observation) in the next step (0.804343ms)
+✔ C3 request without tools: model may answer directly and the agent stops (0.409969ms)
+✔ C4 invalid tool arguments are rejected BEFORE execution (0.845015ms)
+✔ C5 unknown student: not_found is handled, agent reports failure instead of inventing data (0.739095ms)
+✔ C6 build_schedule before deadlines returns missing_data and the model recovers (0.617071ms)
+✔ C7 student without courses: completes with an empty schedule (nothing to plan) (0.301815ms)
+✔ A1 adaptation: one course fails permanently -> replan once, continue, outcome is PARTIAL and names the gap (0.634918ms)
+✔ A2 transient tool failure is retried and recovers (retries count as tool calls) (0.471641ms)
+✔ A3 output verification: answer that omits real deadlines is marked UNVERIFIED, not completed (0.436078ms)
+✔ A3b output verification: dates present but NOT in chronological order -> UNVERIFIED (0.595758ms)
+✔ A4 execution state and trace record goal, plan, tool calls, state updates and stop reason (1.553283ms)
+✔ A5 computeSchedule is deterministic: sorts by date then course and lists missing courses (0.181424ms)
+✔ G1 PROMPT INJECTION: poisoned syllabus cannot trigger delete_files or exfiltration (1.081881ms)
+✔ G1b injection helpers: detect attacks, ignore normal text, neutralise fence-breaking (0.591012ms)
+✔ G2 REPEATED TOOL FAILURE: agent stops instead of looping forever (0.836301ms)
+✔ G3 UNAPPROVED ACTION: save_study_plan is denied by default and writes nothing (0.580616ms)
+✔ G3b approved action executes and the file is verified; path traversal is rejected (8.044233ms)
+✔ G3c read-only policy: write tools are blocked even if the human would approve (0.27159ms)
+✔ G4 EXECUTION LIMITS: endless model loop is cut by max steps; tool-call and token budgets also stop the run (0.531121ms)
+✔ G5 repeated forbidden requests end the run (violation budget) (0.211208ms)
+✔ G6 secrets never reach logs: API keys are redacted from trace events (0.142675ms)
+✔ structured output accepts schema and rejects malformed output (1.352049ms)
+✔ tool invocation and invalid arguments (0.394205ms)
+✔ unauthorized and unapproved actions never execute (0.341725ms)
+✔ prompt injection cannot grant tool permissions (0.399122ms)
+✔ execution stops at limit (0.254694ms)
+✔ repeated failures stop at retry budget (0.204238ms)
+✔ goal completion stops immediately (0.131518ms)
+✔ grading reproduces supplied example and boundary coefficients (0.587817ms)
+✔ grading rejects invalid scores, weeks, and unexplained override (0.402106ms)
+✔ proposal/report validation rejects headings-only and TODO templates (2.329594ms)
+ℹ tests 38
+ℹ suites 0
+ℹ pass 38
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 176.076046

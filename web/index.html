@@ -13,10 +13,10 @@
  <div class="content">
   <div class="hero"><div><p class="eyebrow">УЧЕБНЫЙ ИИ-ПОМОЩНИК</p><h1>Рабочая область<span class="period">.</span></h1><p>Поставь учебную задачу и наблюдай за каждым этапом работы агента.</p></div><button id="reset" class="button secondary">↻ Новый запуск</button></div>
   <section class="composer panel">
-   <div class="panelhead"><div><h2>Новая задача</h2><p>Попроси StudyPilot найти дедлайны и составить учебный план.</p></div><div class="mode-switch" role="group" aria-label="Режим выполнения"><button id="localMode" class="selected">Локальный</button><button id="demoMode">Демо</button><button id="liveMode">ИИ онлайн</button></div></div>
-   <div class="demo-notice" id="modeNotice"><span class="info-icon">i</span><span>Локальный планировщик без ИИ-модели. Введи учебную задачу для S001, S002 или S003.</span></div>
-   <label class="sr-only" for="goal">Задача агента</label><textarea id="goal" rows="3" maxlength="4000">Найди все дедлайны студента S001 и составь хронологический учебный план.</textarea>
-   <div class="prompt-examples" id="promptExamples"><button class="textbutton" data-prompt="Найди все дедлайны студента S002 и составь учебный план.">План для S002</button><button class="textbutton" data-prompt="Составь учебный план студента S001 и сохрани его в plan.md.">План с сохранением</button><button class="textbutton" data-prompt="Найди дедлайны студента S003.">Проверить S003</button></div><div class="composer-foot"><label class="toggle"><input type="checkbox" id="readOnly"><span class="switch"></span>Только чтение</label><button class="button primary" id="run">Запустить агента <span>→</span></button></div>
+   <div class="panelhead"><div><h2>Новая задача</h2><p>Попроси StudyPilot найти дедлайны и составить учебный план.</p></div><div class="mode-switch" role="group" aria-label="Режим выполнения"><button id="demoMode" class="selected">Демо</button><button id="liveMode">ИИ онлайн</button></div></div>
+   <div class="demo-notice" id="modeNotice"><span class="info-icon">i</span><span>Фиксированный демосценарий · реальные инструменты и проверки. Выбери пример слева.</span></div>
+   <label class="sr-only" for="goal">Задача агента</label><textarea id="goal" rows="3" maxlength="4000" readonly>Найди все дедлайны студента S001 и составь хронологический учебный план.</textarea>
+   <div class="prompt-examples" id="promptExamples" hidden><button class="textbutton" data-prompt="Найди все дедлайны студента S002 и составь учебный план.">План для S002</button><button class="textbutton" data-prompt="Составь учебный план студента S001 и сохрани его в plan.md.">План с сохранением</button><button class="textbutton" data-prompt="Найди дедлайны студента S003.">Проверить S003</button></div><div class="composer-foot"><label class="toggle"><input type="checkbox" id="readOnly"><span class="switch"></span>Только чтение</label><button class="button primary" id="run">Запустить агента <span>→</span></button></div>
   </section>
   <div class="metrics" aria-label="Статистика запуска">
    <div class="metric panel"><div class="metric-label"><span class="metric-icon violet">↯</span>Статус</div><strong id="mStatus">Готов</strong><small id="mStatusSub">Ожидает задачи</small></div>
@@ -44,7 +44,7 @@
 <div class="modal-backdrop" id="settingsModal" hidden>
  <section class="modal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
   <div class="modal-icon">⚙</div><h2 id="settingsTitle">Подключить ИИ-модель</h2>
-  <p>В онлайн-режиме настоящая языковая модель самостоятельно выбирает инструменты агента. В локальном режиме без модели работает только учебный планировщик.</p>
+  <p>В онлайн-режиме настоящая языковая модель самостоятельно выбирает инструменты агента. В деморежиме выполняются заранее подготовленные сценарии без языковой модели.</p>
   <label class="field-label" for="providerSelect">Провайдер</label>
   <select id="providerSelect" class="settings-field"><option value="openai">OpenAI</option><option value="anthropic">Anthropic</option><option value="gemini">Google Gemini</option><option value="groq">Groq (бесплатный тариф с лимитами)</option><option value="ollama">Ollama (локальная модель)</option></select>
   <label class="field-label" for="modelName">Название модели</label>

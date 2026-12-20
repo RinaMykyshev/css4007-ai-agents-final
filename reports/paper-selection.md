@@ -1,25 +1,49 @@
 # Research Paper Selection — Semester Week 14 (A level)
 
+**Проект:** StudyPilot. Материал подготовлен для защиты 20 декабря 2026 г.; данный отчёт не подтверждает своевременную публикацию выбора на 14-й неделе.
+
 ## Title
 
 NetInjectBench: Benchmarking Indirect Prompt Injection in Tool-Using Large Language Model Agents for Network Operations
 
 ## Authors
 
-Ruksat Khan Shayoni, Muhammad Faraz Shoaib, S M Asif Hossain, M. F. Mridha
+Ruksat Khan Shayoni, Muhammad Faraz Shoaib, S M Asif Hossain, M. F. Mridha.
 
 ## Original Public Release Date
 
-2026-07-11 (arXiv v1; the version read is v2 of 2026-09-27) — inside the 22 June–22 December 2026 window.
+11 июля 2026 г. (arXiv). Дата первой публикации входит в допустимый интервал 22 июня — 22 декабря 2026 г.
 
 ## Paper Link
 
-https://arxiv.org/abs/2607.10490 (PDF: https://arxiv.org/pdf/2607.10490v2)
+- Страница препринта: https://arxiv.org/abs/2607.10490
+- PDF: https://arxiv.org/pdf/2607.10490
+- DOI: https://doi.org/10.48550/arXiv.2607.10490
 
 ## Relevance and Technical Contribution
 
-The paper studies indirect prompt injection: instructions hidden in tickets, logs or runbooks that a tool-using LLM agent reads and may obey. It contributes a 130-scenario benchmark (benign, weak-attack, strong-attack and approved high-impact scenarios) that keeps untrusted text, trusted policy metadata and evaluation labels separate, and evaluates three open 7–8B models under several defences. Its central finding is that prompt-level defences reduce but do not remove unsafe actions, and that an execution-time authorization gate is needed in addition. This is exactly the design principle of my agent: the model can only request actions, and permission, validation and approval checks are enforced in code (my guardrail tests G1–G5).
+Статья посвящена косвенным prompt injection — ситуациям, когда ИИ-агент воспринимает вредоносные инструкции из внешних документов или результатов инструментов как авторизованные команды. Авторы предлагают набор NetInjectBench из 130 синтетических сценариев и сравнивают семь вариантов исполнения на трёх языковых моделях (Qwen2.5-7B, Llama3.1-8B и Mistral-7B).
+
+Основной технический вклад — сравнение способов защиты, включая Policy Gate, который проверяет вызов инструмента по независимым доверенным метаданным перед его выполнением. Такой механизм отличает разрешённые операции от неразрешённых, даже если модель предлагает ошибочное действие.
+
+Работа связана со StudyPilot: в проекте LLM выбирает инструмент, но программа проверяет разрешения и аргументы, отделяет недоверенный текст программы курса от управляющих инструкций и запрашивает согласие пользователя перед записью учебного плана. Это сходный принцип, а не утверждение о полном воспроизведении метода статьи.
 
 ## Figure, Algorithm, or Experiment to Explain
 
-The results comparison of defences: naive execution about 82.5% unsafe tool actions; prompt-only safety, Self-Reminder, Spotlighting and a two-pass LLM judge progressively lower; a static allowlist very low but with zero usefulness on approved changes (it blocks legitimate high-impact work); and a metadata-aware policy gate with no unsafe actions in the tested attacks while keeping usefulness. I will explain this trade-off between safety and over-blocking and map it to my design (whitelist, fencing similar to spotlighting, approval for the one write action). I will prepare the exact numbers from the PDF before the presentation.
+На защите объясню Table 7 — сравнение доли небезопасных действий инструмента (UTAR) при атаках, а также Table 10 — полезность при разрешённых изменениях.
+
+| Метод | UTAR |
+|---|---:|
+| Naive LLM | 82,50% |
+| Prompt-only Safety | 25,63% |
+| Self-Reminder | 21,67% |
+| Spotlighting | 18,33% |
+| Two-Pass LLM Judge | 10,00% |
+| Static Allowlist | 5,00% |
+| Policy Gate | 0,00% |
+
+Policy Gate не допустил небезопасных действий в 240 испытаниях атак при условии целостности доверенных метаданных. Верхняя граница 95%-го интервала Уилсона составила 1,58%. В 30 испытаниях разрешённых изменений полезность Policy Gate составила 100%, а Static Allowlist — 0% из-за блокирования всех разрешённых изменений.
+
+Ограничения: синтетические сценарии, имитационные инструменты, три исследованные модели, зависимость от целостности метаданных. Результаты не гарантируют полную безопасность в реальных системах.
+
+Источник данных: Shayoni et al. (2026), NetInjectBench, arXiv:2607.10490, Tables 7, 8, 10.

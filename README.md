@@ -12,7 +12,7 @@ Double-click `StudyPilot.exe` on Windows x64 (Node.js 22+ and Edge or Chrome req
 
 ## Interactive modes and model setup
 
-The Russian UI now defaults to an editable local rule-based planner for the synthetic S001–S003 records. This mode is explicitly not a genuine LLM. Fixed demo scenarios remain available. The model settings dialog supports OpenAI, Anthropic, Google Gemini, Groq and a running local Ollama service; provider credentials stay in server memory and are not persisted by the dialog. Actual provider access is checked upon running the agent. Existing .env configuration also works.
+The Russian UI has two modes: Demo (fixed scenarios using the real tools and guardrails, without an LLM) and Live AI (a genuine LLM chooses tools for editable requests using synthetic S001–S003 data). Demo is selected at startup unless an AI model is already configured. The model settings dialog supports OpenAI, Anthropic, Google Gemini, Groq and a running local Ollama service; provider credentials stay in server memory and are not persisted by the dialog. Actual provider access is checked upon running the agent. Existing .env configuration also works.
 
 ## Web workspace
 

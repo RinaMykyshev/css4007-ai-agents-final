@@ -8,7 +8,7 @@ import { createModel } from './llm/provider.mjs';
 import { loadEnvFile } from './config.mjs';
 import { Trace } from './trace.mjs';
 import { redact } from './guardrails.mjs';
-import { makeDemo, makeLocal, scenarios } from './web-demo.mjs';
+import { makeDemo, scenarios } from './web-demo.mjs';
 
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const web=path.join(root,'web');
@@ -89,16 +89,13 @@ export const server = http.createServer(async (req,res)=>{
    if(body.mode==='demo'){
      if(!Object.hasOwn(scenarios,body.scenario))throw Error('Некорректный демосценарий');
      ({model,goal,data,limits}=makeDemo(body.scenario));
-   } else if(body.mode==='local'){
-     if(typeof body.goal!=='string'||!body.goal.trim()||body.goal.length>4000)throw Error('Введите учебную задачу.');
-     ({model,goal,data,limits}=makeLocal(redact(body.goal.trim(),runEnv)));
    } else if(body.mode==='live'){
      goal=typeof body.goal==='string'?body.goal.trim():'';
      if(!goal||goal.length>4000)throw Error('Введите задачу длиной от 1 до 4000 символов');
      model=createModel(runEnv);
      goal=redact(goal,runEnv);
      goal += '\nОтветь на русском языке. Сохрани все даты в формате YYYY-MM-DD.';
-   }else throw Error('Некорректный режим выполнения');
+   }else throw Error('Некорректный режим выполнения. Выберите Демо или ИИ онлайн.');
  }catch(e){return json(res,400,{error:redact(e.message,runEnv)});}
  running=true;
  const runId=randomUUID();
